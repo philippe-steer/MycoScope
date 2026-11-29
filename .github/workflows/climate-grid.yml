@@ -1,0 +1,25 @@
+name: Climatologie SIM2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  climat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas requests numpy pyproj
+      - run: cd pipeline && python -m mycoscope_pipeline.calib.climgrid "$RUNNER_TEMP/climat_sim2.npz" --work "$RUNNER_TEMP/w"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view sources-calib -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create sources-calib -R "$GITHUB_REPOSITORY" --title "Données de calage" --notes "Données de calage." --prerelease
+          gh release upload sources-calib "$RUNNER_TEMP/climat_sim2.npz" -R "$GITHUB_REPOSITORY" --clobber
