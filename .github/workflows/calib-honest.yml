@@ -1,0 +1,80 @@
+name: Calage phénologique France + Europe
+
+on:
+  workflow_dispatch:
+    inputs:
+      species:
+        description: "Espèces (ids séparés par des virgules)"
+        default: "cepe_bordeaux,cepe_thermophile,cepe_pins,bolet_bai,girolle,trompette,chanterelle_tube,chanterelle_jaunissante,pied_mouton,lactaire_delicieux,morille,coulemelle"
+      europe:
+        description: "Utiliser les données européennes (oui/non)"
+        default: "oui"
+
+permissions:
+  contents: write
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      s: ${{ steps.s.outputs.s }}
+    steps:
+      - id: s
+        run: echo "s=$(echo '${{ inputs.species }}' | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> "$GITHUB_OUTPUT"
+
+  fit:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        species: ${{ fromJson(needs.list.outputs.s) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r pipeline/requirements.txt
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download sources-calib -p occurrences.csv -p sim2.npz -D "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY"
+          gh release download data-v1 -p france.pmtiles -D "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY"
+          if [ "${{ inputs.europe }}" = "oui" ]; then
+            gh release download sources-calib -p occ_europe.csv -p eobs_europe.npz -D "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY"
+          fi
+      - run: |
+          cd pipeline
+          ARGS="--species ${{ matrix.species }} --occ $RUNNER_TEMP/occurrences.csv --sim2 $RUNNER_TEMP/sim2.npz --pmtiles $RUNNER_TEMP/france.pmtiles --out $RUNNER_TEMP/fit_${{ matrix.species }}.json"
+          [ -f "$RUNNER_TEMP/eobs_europe.npz" ] && ARGS="$ARGS --eu-occ $RUNNER_TEMP/occ_europe.csv --eobs $RUNNER_TEMP/eobs_europe.npz"
+          python -m mycoscope_pipeline.calib.honest $ARGS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fit-${{ matrix.species }}
+          path: ${{ runner.temp }}/fit_${{ matrix.species }}.json
+
+  collect:
+    needs: fit
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fit-*
+          path: fits
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -c "
+          import json, glob
+          all = {}
+          for f in sorted(glob.glob('fits/*.json')):
+              d = json.load(open(f)); all[d['id']] = d
+              s = {k: round(sum(v), 3) for k, v in d.items() if k.startswith('cv_')}
+              print(f\"::notice title={d['id']} (FR {d['n_fr']}, EU {d['n_eu']})::{s}\")
+          json.dump(all, open('fits_honest.json', 'w'))
+          "
+          gh release upload sources-calib fits_honest.json -R "$GITHUB_REPOSITORY" --clobber
