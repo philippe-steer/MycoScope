@@ -83,6 +83,21 @@ fun ExplainScreen(species: List<Species>, current: Species, onPick: (String) -> 
             Curve("Altitude", 0.0, 2500.0, "m", accent) { x -> trap(x, e[0], e[1], e[2], e[3]) }
             Note("Roche-mère : BRGM BD Charm-50 (1/50 000). Le pH module l'habitat sans l'annuler (plancher " +
                 "${(sp.phFloor * 100).toInt()} %), car il est estimé à 250 m de résolution.")
+            Note("L'habitat affiché est la moyenne sur environ 190 m autour de chaque point : les champignons " +
+                "débordent sur les lisières, et les contours des cartes sont imprécis. Ce lissage améliore l'accord " +
+                "avec les observations précises (calage de novembre 2026).")
+        }
+
+        Section("3 bis. Où ? Le climat régional") {
+            if (sp.envelope != null) {
+                Note("Les observations (GBIF, ${sp.nameFr}) montrent une préférence climatique : l'habitat est " +
+                    "multiplié par un facteur de 30 à 100 % selon les étés (température, bilan hydrique), les hivers " +
+                    "et les pluies (normales Météo-France SAFRAN 2000-2025, corrigées de l'altitude). " +
+                    "Pouvoir de distinction en validation croisée : AUC ${"%.2f".format(sp.climateAuc)} (0,5 = hasard).")
+            } else {
+                Note("Pas de préférence climatique établie pour ${sp.nameFr} : les observations ne se distinguent " +
+                    "pas assez des sorties naturalistes en général. Le climat n'agit alors que par la météo du jour.")
+            }
         }
 
         Section("4. Quand ? Le délai après la pluie") {

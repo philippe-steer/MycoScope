@@ -230,3 +230,70 @@ def fruiting_lattice(sp: dict, w: Weather) -> np.ndarray:
     shock = cold_shock(w.tmean, f["lag_days"], f["lag_sd"])
     moist = bucket(w)
     return np.array([[fruiting(sp, w, z, dm, trig, shock, moist) for dm in DM_LEVELS] for z in ELEV_BANDS])
+
+
+# ----------------------------------------------------------------------------- climat
+CLIMATE_FILE = SPECIES_FILE.parent / "climate.bin"
+CLIMATE_VARS = ["T_ete", "TN_hiv", "P_an", "P_aut", "BH_ete"]
+CLIMATE_ZMAX = 2.5
+_CLIM = None
+
+
+def climate_grid(path: Path = CLIMATE_FILE):
+    """Normales SAFRAN-SIM2 2000-2025 sur grille 0,1° (températures ramenées au niveau de la mer)."""
+    global _CLIM
+    if _CLIM is None or path != CLIMATE_FILE:
+        b = Path(path).read_bytes()
+        assert b[:4] == b"MSCL"
+        _, ny, nx = np.frombuffer(b, "<i4", 3, 4)
+        lat0, lon0, step = np.frombuffer(b, "<f4", 3, 16).astype(float)
+        nv = int(np.frombuffer(b, "<i4", 1, 28)[0])
+        g = np.frombuffer(b, "<f4", ny * nx * nv, 32).reshape(ny, nx, nv).astype(float)
+        c = (g, lat0, lon0, step)
+        if path != CLIMATE_FILE:
+            return c
+        _CLIM = c
+    return _CLIM
+
+
+def climate_at(lat, lon, elev, grid=None):
+    """Variables climatiques (n, 5) au point : interpolation bilinéaire + gradient thermique."""
+    g, lat0, lon0, step = grid or climate_grid()
+    lat, lon = np.atleast_1d(np.asarray(lat, float)), np.atleast_1d(np.asarray(lon, float))
+    fy, fx = (lat - lat0) / step, (lon - lon0) / step
+    y0 = np.clip(np.floor(fy).astype(int), 0, g.shape[0] - 2)
+    x0 = np.clip(np.floor(fx).astype(int), 0, g.shape[1] - 2)
+    ty = np.clip(fy - y0, 0, 1)[:, None]
+    tx = np.clip(fx - x0, 0, 1)[:, None]
+    v = (g[y0, x0] * (1 - ty) * (1 - tx) + g[y0 + 1, x0] * ty * (1 - tx)
+         + g[y0, x0 + 1] * (1 - ty) * tx + g[y0 + 1, x0 + 1] * ty * tx)
+    e = np.nan_to_num(np.broadcast_to(np.asarray(elev, float), lat.shape), nan=0.0)
+    v[:, 0] += LAPSE * e
+    v[:, 1] += LAPSE * e
+    return v
+
+
+def climate_envelope(sp: dict, lat, lon, elev, grid=None) -> np.ndarray:
+    """Facteur climatique 0-1 (préférences régionales calées sur les observations) ; 1 sans calage."""
+    c = sp.get("climate")
+    if not c:
+        return np.ones(np.atleast_1d(np.asarray(lat)).shape)
+    v = climate_at(lat, lon, elev, grid)
+    z = np.clip((v - np.array(c["mu"])) / np.array(c["sd"]), -CLIMATE_ZMAX, CLIMATE_ZMAX)
+    eta = z @ np.array(c["lin"]) + (z ** 2) @ np.array(c["quad"])
+    return np.maximum(c["floor"], np.exp(np.minimum(0.0, c["alpha"] * (eta - c["ref"]))))
+
+
+def smooth_habitat(h: np.ndarray, valid: np.ndarray, r: int) -> np.ndarray:
+    """Moyenne de l'habitat sur une fenêtre (2r+1)² (pixels valides) : lisières, imprécision des
+    contours de la BD Forêt et de la carte géologique."""
+    if r <= 0:
+        return h
+    from scipy.ndimage import uniform_filter
+    w = valid.astype(float)
+    num = uniform_filter(h * w, 2 * r + 1, mode="constant")
+    den = uniform_filter(w, 2 * r + 1, mode="constant")
+    return np.where(den > 0, num / np.maximum(den, 1e-9), 0.0)
+
+
+SMOOTH_R = {12: 3, 11: 1}   # rayon de lissage (pixels) selon le zoom

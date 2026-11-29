@@ -102,7 +102,8 @@ object Zone {
 
         val t = WeatherGrid.TODAY
         val rows = species.map { sp ->
-            val h = pix.map { sp.habitatPixel(it) }.sorted()
+            val cf = sp.climate(lat, lon, zMed)
+            val h = pix.map { sp.habitatPixel(it) * cf }.sorted()
             val top = if (h.isEmpty()) 0.0 else h[(h.size * 0.9).toInt().coerceAtMost(h.size - 1)]
             val fav = h.count { it > 0.5 }.toDouble() / n
             var today = 0.0

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from mycoscope_pipeline import encoding as enc
-from mycoscope_pipeline.model import Weather, fruiting, habitat, load_species
+from mycoscope_pipeline.model import Weather, climate_envelope, fruiting, habitat, load_species
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,9 +41,17 @@ def main():
             hab.append({"species": s["id"], "forest": fo, "litho": li, "phc": ph, "elev": el,
                         "h": round(float(habitat(s, np.array([fo]), np.array([li]), np.array([ph]),
                                                  np.array([el]))[0]), 6)})
+    clim = []
+    for s in sp:
+        if not s.get("climate"):
+            continue
+        for _ in range(15):
+            la, lo, el = float(rng.uniform(42.3, 50.8)), float(rng.uniform(-4.5, 7.8)), float(rng.integers(0, 120) * 20)
+            clim.append({"species": s["id"], "lat": la, "lon": lo, "elev": el,
+                         "c": round(float(climate_envelope(s, la, lo, el)[0]), 6)})
     fx = {"weather": {"doy": w.doy.tolist(), "precip": w.precip.tolist(), "tmean": w.tmean.tolist(),
                       "tmin": w.tmin.tolist(), "et0": w.et0.tolist(), "elevation": w.elevation},
-          "fruiting": cases, "habitat": hab}
+          "fruiting": cases, "habitat": hab, "climate": clim}
     p = ROOT / "app/src/test/resources/model_fixture.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(fx), encoding="utf-8")
