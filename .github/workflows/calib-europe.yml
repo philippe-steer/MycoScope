@@ -1,0 +1,75 @@
+name: Données de calage Europe (GBIF × E-OBS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      countries:
+        description: "Pays (codes ISO séparés par des virgules)"
+        default: "DK,SE,NO,FI,NL,BE,LU,DE,CH,AT,GB,IE,CZ,PL,IT,ES,PT,SI"
+
+permissions:
+  contents: write
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      c: ${{ steps.c.outputs.c }}
+    steps:
+      - id: c
+        run: echo "c=$(echo '${{ inputs.countries }}' | python3 -c 'import sys,json;print(json.dumps(sys.stdin.read().strip().split(",")))')" >> "$GITHUB_OUTPUT"
+
+  gbif:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        country: ${{ fromJson(needs.list.outputs.c) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pandas
+      - run: cd pipeline && python -m mycoscope_pipeline.calib.europe gbif ${{ matrix.country }} "$RUNNER_TEMP/occ_${{ matrix.country }}.csv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: occ-${{ matrix.country }}
+          path: ${{ runner.temp }}/occ_${{ matrix.country }}.csv
+
+  eobs:
+    needs: gbif
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pandas netCDF4 rasterio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: occ-*
+          path: ${{ runner.temp }}/occ
+          merge-multiple: true
+      - name: Fusion
+        run: |
+          python - <<'PY'
+          import glob, os, pandas as pd
+          t = os.environ["RUNNER_TEMP"]
+          df = pd.concat([pd.read_csv(f) for f in glob.glob(f"{t}/occ/*.csv")])
+          df.to_csv(f"{t}/occ_europe_raw.csv", index=False)
+          print(f"::notice title=Europe::{len(df)} observations, {df.country.nunique()} pays")
+          PY
+      - run: df -h; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true; df -h
+      - run: cd pipeline && python -m mycoscope_pipeline.calib.europe dem "$RUNNER_TEMP/occ_europe_raw.csv" "$RUNNER_TEMP/occ_europe.csv"
+      - run: cd pipeline && python -m mycoscope_pipeline.calib.europe eobs "$RUNNER_TEMP/occ_europe.csv" "$RUNNER_TEMP/eobs_europe.npz" --work "$RUNNER_TEMP/w"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la "$RUNNER_TEMP"
+          gh release upload sources-calib "$RUNNER_TEMP/occ_europe.csv" "$RUNNER_TEMP/eobs_europe.npz" -R "$GITHUB_REPOSITORY" --clobber

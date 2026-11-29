@@ -60,16 +60,16 @@ def taxon_key(name: str) -> int:
     return int(k)
 
 
-def occurrences(key: int, year: int):
+def occurrences(key: int, year: int, country: str = "FR", cap: int = 99_900):
     off = 0
     while True:
         d = get(f"{API}/occurrence/search", {
-            "taxonKey": key, "country": "FR", "year": year, "hasCoordinate": "true",
+            "taxonKey": key, "country": country, "year": year, "hasCoordinate": "true",
             "hasGeospatialIssue": "false", "occurrenceStatus": "PRESENT", "limit": 300, "offset": off})
         for o in d.get("results", []):
             yield o
         off += 300
-        if d.get("endOfRecords", True) or off >= 99_900:
+        if d.get("endOfRecords", True) or off >= min(cap, 99_900):
             break
 
 
