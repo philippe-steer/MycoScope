@@ -91,7 +91,54 @@
         "n_obs": 1859,
         "pheno_cv_gain": 0.1277,
         "source": "GBIF × SAFRAN-SIM2, branche calibration-2026-10-30",
-        "adopted": "phénologie"
+        "adopted": "phénologie",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": 0.053,
+          "cv_fit": 0.065
+        }
+      },
+      "climate": {
+        "vars": [
+          "T_ete",
+          "TN_hiv",
+          "P_an",
+          "P_aut",
+          "BH_ete"
+        ],
+        "mu": [
+          18.285,
+          1.187,
+          1062.068,
+          301.61,
+          -135.367
+        ],
+        "sd": [
+          2.191,
+          2.382,
+          318.489,
+          110.619,
+          101.332
+        ],
+        "lin": [
+          -0.565,
+          0.15,
+          0.733,
+          -0.966,
+          0.028
+        ],
+        "quad": [
+          -0.026,
+          -0.085,
+          -0.252,
+          0.127,
+          0.163
+        ],
+        "ref": 0.668,
+        "alpha": 0.5,
+        "floor": 0.3,
+        "auc_cv": 0.586,
+        "n_obs": 1492
       }
     },
     {
@@ -173,7 +220,12 @@
         "n_obs": 1186,
         "pheno_cv_gain": 0.1526,
         "source": "GBIF × SAFRAN-SIM2, branche calibration-2026-10-30",
-        "adopted": "phénologie"
+        "adopted": "phénologie",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": 0.423,
+          "cv_fit": 0.413
+        }
       }
     },
     {
@@ -231,33 +283,81 @@
           310.0
         ],
         "tsoil": [
-          7.0,
-          9.7,
-          15.7,
-          22.6
+          6.7,
+          6.7,
+          13.8,
+          24.1
         ],
-        "lag_days": 12.0,
+        "lag_days": 16.5,
         "lag_sd": 1.0,
-        "rain_ref_mm": 40.7,
+        "rain_ref_mm": 51.0,
         "moisture": [
-          0.24,
-          0.56,
+          0.48,
+          0.85,
           0.85,
           0.99
         ],
-        "frost_c": -2.0,
-        "cold_shock": 0.18,
-        "persistence_days": 11.4
+        "frost_c": -1.0,
+        "cold_shock": 0.01,
+        "persistence_days": 14.5
       },
       "lookalikes": {
         "fr": "Bolet amer (Tylopilus felleus) : pores rosés, réseau foncé, amer."
       },
       "calibration": {
         "date": "2026-10-30",
-        "n_obs": 233,
-        "pheno_cv_gain": 0.0407,
+        "n_obs": 160,
+        "pheno_cv_gain": 0.231,
         "adopted": "phénologie",
-        "method": "cas-témoins pondéré par l’effort (polypores pérennes)"
+        "method": "cas-témoins pondéré par l’effort (polypores pérennes)",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": -0.159,
+          "cv_fit": 0.072
+        },
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)"
+      },
+      "climate": {
+        "vars": [
+          "T_ete",
+          "TN_hiv",
+          "P_an",
+          "P_aut",
+          "BH_ete"
+        ],
+        "mu": [
+          18.285,
+          1.187,
+          1062.068,
+          301.61,
+          -135.367
+        ],
+        "sd": [
+          2.191,
+          2.382,
+          318.489,
+          110.619,
+          101.332
+        ],
+        "lin": [
+          -0.618,
+          0.288,
+          2.328,
+          -0.781,
+          -0.669
+        ],
+        "quad": [
+          0.028,
+          -0.033,
+          -0.414,
+          -0.342,
+          0.131
+        ],
+        "ref": 1.359,
+        "alpha": 0.5,
+        "floor": 0.3,
+        "auc_cv": 0.701,
+        "n_obs": 129
       }
     },
     {
@@ -317,33 +417,81 @@
           330.0
         ],
         "tsoil": [
-          7.0,
-          11.5,
-          15.1,
-          21.3
+          6.6,
+          12.1,
+          12.1,
+          21.0
         ],
-        "lag_days": 8.5,
+        "lag_days": 21.7,
         "lag_sd": 1.0,
-        "rain_ref_mm": 39.9,
+        "rain_ref_mm": 50.0,
         "moisture": [
-          0.19,
-          0.6,
+          0.06,
+          0.54,
           0.9,
           1.0
         ],
-        "frost_c": -3.0,
-        "cold_shock": 0.02,
-        "persistence_days": 15.5
+        "frost_c": -5.0,
+        "cold_shock": 0.01,
+        "persistence_days": 20.0
       },
       "lookalikes": {
         "fr": "Peu de confusions dangereuses ; ses pores bleuissent au toucher, c'est normal. Écarter les bolets à pores rouges."
       },
       "calibration": {
         "date": "2026-10-30",
-        "n_obs": 1365,
-        "pheno_cv_gain": 0.1103,
+        "n_obs": 1354,
+        "pheno_cv_gain": 0.135,
         "adopted": "phénologie",
-        "method": "cas-témoins pondéré par l’effort (polypores pérennes)"
+        "method": "cas-témoins pondéré par l’effort (polypores pérennes)",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": -0.129,
+          "cv_fit": 0.006
+        },
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)"
+      },
+      "climate": {
+        "vars": [
+          "T_ete",
+          "TN_hiv",
+          "P_an",
+          "P_aut",
+          "BH_ete"
+        ],
+        "mu": [
+          18.285,
+          1.187,
+          1062.068,
+          301.61,
+          -135.367
+        ],
+        "sd": [
+          2.191,
+          2.382,
+          318.489,
+          110.619,
+          101.332
+        ],
+        "lin": [
+          -0.71,
+          0.353,
+          0.434,
+          -0.86,
+          0.078
+        ],
+        "quad": [
+          0.044,
+          -0.133,
+          -0.119,
+          0.034,
+          0.057
+        ],
+        "ref": 0.798,
+        "alpha": 0.5,
+        "floor": 0.3,
+        "auc_cv": 0.626,
+        "n_obs": 1199
       }
     },
     {
@@ -404,33 +552,81 @@
           310.0
         ],
         "tsoil": [
-          8.5,
-          15.0,
-          19.0,
-          25.3
+          7.7,
+          16.5,
+          19.2,
+          25.5
         ],
-        "lag_days": 5.5,
-        "lag_sd": 2.7,
-        "rain_ref_mm": 29.6,
+        "lag_days": 3.5,
+        "lag_sd": 3.7,
+        "rain_ref_mm": 27.3,
         "moisture": [
-          0.11,
-          0.36,
+          0.15,
+          0.6,
           0.85,
           0.99
         ],
-        "frost_c": -2.0,
-        "cold_shock": 0.0,
-        "persistence_days": 15.6
+        "frost_c": -4.3,
+        "cold_shock": 0.01,
+        "persistence_days": 23.3
       },
       "lookalikes": {
         "fr": "Fausse girolle (Hygrophoropsis aurantiaca) : vraies lames fines et fourchues, chair molle. Clitocybe de l'olivier (Omphalotus, toxique) : en touffes sur souches, lames vraies. La girolle a des plis épais, ramifiés, qui descendent sur le pied."
       },
       "calibration": {
         "date": "2026-10-30",
-        "n_obs": 1620,
-        "pheno_cv_gain": 0.0343,
+        "n_obs": 1520,
+        "pheno_cv_gain": 0.1,
         "adopted": "phénologie",
-        "method": "cas-témoins pondéré par l’effort (polypores pérennes)"
+        "method": "cas-témoins pondéré par l’effort (polypores pérennes)",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": -0.068,
+          "cv_fit": 0.032
+        },
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)"
+      },
+      "climate": {
+        "vars": [
+          "T_ete",
+          "TN_hiv",
+          "P_an",
+          "P_aut",
+          "BH_ete"
+        ],
+        "mu": [
+          18.285,
+          1.187,
+          1062.068,
+          301.61,
+          -135.367
+        ],
+        "sd": [
+          2.191,
+          2.382,
+          318.489,
+          110.619,
+          101.332
+        ],
+        "lin": [
+          0.009,
+          0.25,
+          1.155,
+          -0.914,
+          0.466
+        ],
+        "quad": [
+          0.063,
+          -0.026,
+          -0.788,
+          0.373,
+          0.301
+        ],
+        "ref": 0.827,
+        "alpha": 0.5,
+        "floor": 0.3,
+        "auc_cv": 0.634,
+        "n_obs": 1324
       }
     },
     {
@@ -488,33 +684,39 @@
           340.0
         ],
         "tsoil": [
-          6.9,
-          12.6,
+          6.8,
           13.4,
-          19.2
+          13.8,
+          20.3
         ],
-        "lag_days": 23.2,
-        "lag_sd": 1.2,
-        "rain_ref_mm": 46.2,
+        "lag_days": 22.9,
+        "lag_sd": 1.0,
+        "rain_ref_mm": 54.0,
         "moisture": [
-          0.26,
-          0.58,
+          0.29,
+          0.77,
           0.92,
           1.0
         ],
-        "frost_c": -3.0,
+        "frost_c": -5.0,
         "cold_shock": 0.01,
-        "persistence_days": 17.5
+        "persistence_days": 24.0
       },
       "lookalikes": {
         "fr": "Pas de sosie toxique connu en France ; vérifier l'absence totale de lames (face externe lisse ou ridée) et la forme en entonnoir creux jusqu'à la base."
       },
       "calibration": {
         "date": "2026-10-30",
-        "n_obs": 773,
-        "pheno_cv_gain": 0.0676,
+        "n_obs": 683,
+        "pheno_cv_gain": 0.069,
         "adopted": "phénologie",
-        "method": "cas-témoins pondéré par l’effort (polypores pérennes)"
+        "method": "cas-témoins pondéré par l’effort (polypores pérennes)",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": 0.056,
+          "cv_fit": 0.125
+        },
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)"
       }
     },
     {
@@ -573,33 +775,81 @@
           360.0
         ],
         "tsoil": [
-          2.2,
-          5.3,
-          13.6,
-          17.6
+          3.8,
+          10.7,
+          14.2,
+          19.6
         ],
-        "lag_days": 9.5,
-        "lag_sd": 5.0,
-        "rain_ref_mm": 33.5,
+        "lag_days": 10.5,
+        "lag_sd": 6.5,
+        "rain_ref_mm": 37.4,
         "moisture": [
-          0.24,
-          0.55,
+          0.09,
+          0.74,
           0.95,
           1.0
         ],
-        "frost_c": -5.0,
-        "cold_shock": 0.0,
-        "persistence_days": 18.4
+        "frost_c": -5.2,
+        "cold_shock": 0.01,
+        "persistence_days": 25.0
       },
       "lookalikes": {
         "fr": "Pied creux, plis espacés (pas de vraies lames). Ne pas confondre avec de petits cortinaires bruns à lames (dont certains mortels)."
       },
       "calibration": {
         "date": "2026-10-30",
-        "n_obs": 1105,
-        "pheno_cv_gain": 0.0336,
+        "n_obs": 1017,
+        "pheno_cv_gain": 0.09,
         "adopted": "phénologie",
-        "method": "cas-témoins pondéré par l’effort (polypores pérennes)"
+        "method": "cas-témoins pondéré par l’effort (polypores pérennes)",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": -0.214,
+          "cv_fit": -0.124
+        },
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)"
+      },
+      "climate": {
+        "vars": [
+          "T_ete",
+          "TN_hiv",
+          "P_an",
+          "P_aut",
+          "BH_ete"
+        ],
+        "mu": [
+          18.285,
+          1.187,
+          1062.068,
+          301.61,
+          -135.367
+        ],
+        "sd": [
+          2.191,
+          2.382,
+          318.489,
+          110.619,
+          101.332
+        ],
+        "lin": [
+          -0.453,
+          0.302,
+          1.377,
+          -1.182,
+          -0.128
+        ],
+        "quad": [
+          0.053,
+          -0.06,
+          -0.355,
+          -0.066,
+          0.06
+        ],
+        "ref": 0.699,
+        "alpha": 0.5,
+        "floor": 0.3,
+        "auc_cv": 0.628,
+        "n_obs": 887
       }
     },
     {
@@ -680,7 +930,54 @@
         "n_obs": 257,
         "pheno_cv_gain": 0.0702,
         "adopted": "phénologie",
-        "method": "cas-témoins pondéré par l’effort (polypores pérennes)"
+        "method": "cas-témoins pondéré par l’effort (polypores pérennes)",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": -0.236,
+          "cv_fit": -0.291
+        }
+      },
+      "climate": {
+        "vars": [
+          "T_ete",
+          "TN_hiv",
+          "P_an",
+          "P_aut",
+          "BH_ete"
+        ],
+        "mu": [
+          18.285,
+          1.187,
+          1062.068,
+          301.61,
+          -135.367
+        ],
+        "sd": [
+          2.191,
+          2.382,
+          318.489,
+          110.619,
+          101.332
+        ],
+        "lin": [
+          1.007,
+          -0.472,
+          0.973,
+          -0.403,
+          -0.082
+        ],
+        "quad": [
+          -0.394,
+          0.81,
+          -0.52,
+          0.113,
+          0.339
+        ],
+        "ref": 2.868,
+        "alpha": 0.5,
+        "floor": 0.3,
+        "auc_cv": 0.714,
+        "n_obs": 175
       }
     },
     {
@@ -741,33 +1038,39 @@
           350.0
         ],
         "tsoil": [
-          1.7,
-          6.1,
-          13.8,
-          21.1
+          0.4,
+          5.9,
+          13.5,
+          22.5
         ],
-        "lag_days": 13.5,
-        "lag_sd": 6.5,
-        "rain_ref_mm": 19.3,
+        "lag_days": 22.5,
+        "lag_sd": 7.6,
+        "rain_ref_mm": 25.7,
         "moisture": [
-          0.15,
-          0.43,
+          0.09,
+          0.52,
           0.92,
           1.0
         ],
-        "frost_c": -4.0,
-        "cold_shock": 0.0,
-        "persistence_days": 18.4
+        "frost_c": -5.2,
+        "cold_shock": 0.01,
+        "persistence_days": 25.0
       },
       "lookalikes": {
         "fr": "Aiguillons sous le chapeau (pas de lames ni de tubes) : peu de confusions dangereuses. Les hydnes amers (Sarcodon) sont simplement immangeables."
       },
       "calibration": {
         "date": "2026-10-30",
-        "n_obs": 1797,
-        "pheno_cv_gain": 0.0407,
+        "n_obs": 1700,
+        "pheno_cv_gain": 0.132,
         "adopted": "phénologie",
-        "method": "cas-témoins pondéré par l’effort (polypores pérennes)"
+        "method": "cas-témoins pondéré par l’effort (polypores pérennes)",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": -0.158,
+          "cv_fit": -0.026
+        },
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)"
       }
     },
     {
@@ -822,33 +1125,39 @@
           345.0
         ],
         "tsoil": [
-          7.0,
-          11.9,
-          11.9,
-          21.1
+          6.6,
+          10.5,
+          10.5,
+          22.1
         ],
-        "lag_days": 14.5,
-        "lag_sd": 4.4,
-        "rain_ref_mm": 41.4,
+        "lag_days": 24.5,
+        "lag_sd": 5.6,
+        "rain_ref_mm": 45.7,
         "moisture": [
-          0.23,
-          0.54,
+          0.1,
+          0.52,
           0.9,
           1.0
         ],
-        "frost_c": -3.0,
-        "cold_shock": 0.0,
-        "persistence_days": 15.6
+        "frost_c": -5.3,
+        "cold_shock": 0.01,
+        "persistence_days": 23.2
       },
       "lookalikes": {
         "fr": "Lait orange-carotte ou rouge vineux. Le lactaire à toison (L. torminosus, toxique) a un lait BLANC et une marge laineuse."
       },
       "calibration": {
         "date": "2026-10-30",
-        "n_obs": 1215,
-        "pheno_cv_gain": 0.0788,
+        "n_obs": 1122,
+        "pheno_cv_gain": 0.194,
         "adopted": "phénologie",
-        "method": "cas-témoins pondéré par l’effort (polypores pérennes)"
+        "method": "cas-témoins pondéré par l’effort (polypores pérennes)",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": -0.185,
+          "cv_fit": 0.009
+        },
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)"
       }
     },
     {
@@ -905,30 +1214,41 @@
       },
       "fruiting": {
         "season": [
-          60,
-          165
+          60.0,
+          165.0
         ],
         "tsoil": [
-          5,
-          8,
-          14,
-          18
+          7.2,
+          14.0,
+          14.0,
+          14.0
         ],
-        "lag_days": 7,
-        "lag_sd": 3,
-        "rain_ref_mm": 15,
+        "lag_days": 13.5,
+        "lag_sd": 1.0,
+        "rain_ref_mm": 52.1,
         "moisture": [
-          0.3,
-          0.5,
+          0.25,
+          0.36,
           0.9,
           1.0
         ],
-        "frost_c": -4,
-        "cold_shock": 0.0,
-        "persistence_days": 10
+        "frost_c": -2.3,
+        "cold_shock": 0.01,
+        "persistence_days": 7.6
       },
       "lookalikes": {
         "fr": "Gyromitre (fausse morille, potentiellement mortelle) : chapeau cérébriforme sans alvéoles, intérieur cloisonné. Une morille est entièrement creuse d'une seule pièce. Toujours bien cuire : crue, elle est toxique."
+      },
+      "calibration": {
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": -0.58,
+          "cv_fit": -0.118
+        },
+        "adopted": "phénologie",
+        "n_obs": 476,
+        "pheno_cv_gain": 0.462,
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)"
       }
     },
     {
@@ -988,33 +1308,80 @@
           315.0
         ],
         "tsoil": [
-          6.4,
-          11.9,
-          16.9,
-          23.4
+          4.9,
+          11.7,
+          16.4,
+          23.3
         ],
         "lag_days": 13.5,
-        "lag_sd": 2.4,
-        "rain_ref_mm": 33.1,
+        "lag_sd": 2.9,
+        "rain_ref_mm": 42.4,
         "moisture": [
-          0.1,
+          0.01,
           0.51,
           0.85,
           0.99
         ],
-        "frost_c": -1.0,
-        "cold_shock": 0.0,
-        "persistence_days": 10.9
+        "frost_c": -2.4,
+        "cold_shock": 0.16,
+        "persistence_days": 15.0
       },
       "lookalikes": {
         "fr": "Petites lépiotes MORTELLES : ne cueillir que des chapeaux de plus de 10 cm, anneau double coulissant, pied chiné de brun. Amanite panthère : volve à la base du pied."
       },
       "calibration": {
         "date": "2026-10-30",
-        "n_obs": 1844,
-        "pheno_cv_gain": 0.1846,
-        "source": "GBIF × SAFRAN-SIM2, branche calibration-2026-10-30",
-        "adopted": "phénologie"
+        "n_obs": 1739,
+        "pheno_cv_gain": 0.021,
+        "source": "GBIF × SAFRAN-SIM2, calage 2026-11-29 (témoins intra- et inter-annuels, effort)",
+        "adopted": "phénologie",
+        "skill_2026_11": {
+          "design": "témoins ±1-3 sem. et même date ±1-10 ans, effort = polypores",
+          "cv_prior": 0.188,
+          "cv_fit": 0.209
+        }
+      },
+      "climate": {
+        "vars": [
+          "T_ete",
+          "TN_hiv",
+          "P_an",
+          "P_aut",
+          "BH_ete"
+        ],
+        "mu": [
+          18.285,
+          1.187,
+          1062.068,
+          301.61,
+          -135.367
+        ],
+        "sd": [
+          2.191,
+          2.382,
+          318.489,
+          110.619,
+          101.332
+        ],
+        "lin": [
+          -0.263,
+          0.301,
+          0.306,
+          -0.29,
+          -0.255
+        ],
+        "quad": [
+          -0.037,
+          0.026,
+          0.04,
+          -0.227,
+          0.08
+        ],
+        "ref": 0.776,
+        "alpha": 0.5,
+        "floor": 0.3,
+        "auc_cv": 0.569,
+        "n_obs": 1579
       }
     }
   ]

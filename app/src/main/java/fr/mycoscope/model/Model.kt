@@ -111,6 +111,10 @@ class Species(o: JSONObject) {
     val coldShock: Double
     val persistence: Double
 
+    /** Enveloppe climatique calée (null : pas de préférence régionale établie). */
+    val envelope: Climate.Envelope?
+    val climateAuc: Double
+
     init {
         val hab = o.getJSONObject("habitat")
         val hosts = hab.getJSONObject("hosts")
@@ -150,7 +154,16 @@ class Species(o: JSONObject) {
         frostC = f.getDouble("frost_c")
         coldShock = f.getDouble("cold_shock")
         persistence = f.getDouble("persistence_days")
+
+        envelope = o.optJSONObject("climate")?.let { c ->
+            Climate.Envelope(arr(c, "mu"), arr(c, "sd"), arr(c, "lin"), arr(c, "quad"),
+                c.getDouble("ref"), c.optDouble("alpha", 0.5), c.optDouble("floor", 0.3))
+        }
+        climateAuc = o.optJSONObject("climate")?.optDouble("auc_cv", Double.NaN) ?: Double.NaN
     }
+
+    /** Facteur climatique 0,3-1 au point (1 sans calage). */
+    fun climate(lat: Double, lon: Double, elev: Double): Double = envelope?.factor(lat, lon, elev) ?: 1.0
 
     private fun arr(o: JSONObject, k: String): DoubleArray {
         val a = o.getJSONArray(k)

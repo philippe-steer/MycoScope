@@ -149,10 +149,15 @@ class MushroomOverlay(private val density: Float) : Overlay() {
         scope.launch(io) {
             try {
                 val px = pixels(pm, z, x, y)
+                val r = smoothR(z)
+                // tuiles voisines : le lissage déborde de r pixels
+                val nb = if (px == null || r == 0) null else Array(9) { k ->
+                    if (k == 4) px else runCatching { pixels(pm, z, x + k % 3 - 1, y + k / 3 - 1) }.getOrNull()
+                }
                 scope.launch(cpu) {
                     try {
                         if (sk != stateKey()) return@launch
-                        val bmp = if (px == null) EMPTY else colorize(px, sp, z, x, y)
+                        val bmp = if (px == null) EMPTY else colorize(px, nb, sp, z, x, y)
                         synchronized(colored) { colored[full] = bmp }
                         mapView?.postInvalidate()
                     } finally {
@@ -204,19 +209,22 @@ class MushroomOverlay(private val density: Float) : Overlay() {
         return PixelInfo(px[j * 256 + i], lat, lon)
     }
 
-    private fun colorize(px: IntArray, sp: Species, z: Int, x: Int, y: Int): Bitmap {
+    private fun colorize(px: IntArray, nb: Array<IntArray?>?, sp: Species, z: Int, x: Int, y: Int): Bitmap {
         val out = IntArray(256 * 256)
         val f = fruit
         val now = mode == Mode.NOW && f != null
         val d = day
+        val hs = Habitat.smoothed(px, nb, sp, smoothR(z))
         val lats = DoubleArray(256) { TileMath.lat(y + (it + 0.5) / 256.0, z) }
         val lons = DoubleArray(256) { TileMath.lon(x + (it + 0.5) / 256.0, z) }
+        val env = sp.envelope
         for (j in 0 until 256) for (i in 0 until 256) {
             val c = px[j * 256 + i]
             if (!Enc.valid(c)) continue
-            val h = sp.habitatPixel(c)
-            if (h < 0.02) continue
-            var v = h
+            var v = hs[j * 256 + i]
+            if (v < 0.02) continue
+            if (env != null) v *= env.factor(lats[j], lons[i], Enc.elev(c))
+            if (v < 0.02) continue
             if (now) {
                 val ee = Model.effectiveElev(Enc.elev(c), Enc.aspc(c))
                 v *= f!!.sample(lats[j], lons[i], d, ee, Enc.twic(c))
@@ -225,6 +233,26 @@ class MushroomOverlay(private val density: Float) : Overlay() {
         }
         return Bitmap.createBitmap(out, 256, 256, Bitmap.Config.ARGB_8888)
     }
+
+    /** Habitat au point tel que dessiné (lissé à z12, × climat). */
+    fun habitatAt(sp: Species, lat: Double, lon: Double): Double? {
+        val pm = data ?: return null
+        val z = Enc.DATA_ZOOM
+        val fx = TileMath.tx(lon, z)
+        val fy = TileMath.ty(lat, z)
+        val x = floor(fx).toInt()
+        val y = floor(fy).toInt()
+        val px = pixels(pm, z, x, y) ?: return null
+        val nb = Array(9) { k -> if (k == 4) px else runCatching { pixels(pm, z, x + k % 3 - 1, y + k / 3 - 1) }.getOrNull() }
+        val i = ((fx - x) * 256).toInt().coerceIn(0, 255)
+        val j = ((fy - y) * 256).toInt().coerceIn(0, 255)
+        val c = px[j * 256 + i]
+        if (!Enc.valid(c)) return null
+        val h = Habitat.smoothedAt(nb, sp, smoothR(z), i, j)
+        return h * sp.climate(lat, lon, Enc.elev(c))
+    }
+
+    private fun smoothR(z: Int) = when (z) { 12 -> 3; 11 -> 1; else -> 0 }
 
     companion object {
         private val EMPTY: Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)

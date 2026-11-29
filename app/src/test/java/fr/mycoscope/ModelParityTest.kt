@@ -46,6 +46,37 @@ class ModelParityTest {
     }
 
     @Test
+    fun climateEnvelopeMatchesPython() {
+        fr.mycoscope.model.Climate.load(File("src/main/assets/climate.bin").readBytes())
+        val cases = fx.getJSONArray("climate")
+        assert(cases.length() > 0)
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val sp = species.getValue(c.getString("species"))
+            val got = sp.climate(c.getDouble("lat"), c.getDouble("lon"), c.getDouble("elev"))
+            assertEquals("${sp.id} climat $i", c.getDouble("c"), got, 1e-5)
+        }
+    }
+
+    @Test
+    fun smoothingConsistent() {
+        val rng = java.util.Random(3)
+        val codes = fr.mycoscope.model.Enc.FOREST.values.toIntArray()
+        // pixels synthétiques valides (alpha > 0) : forêt, litho, pH, altitude
+        fun tile() = IntArray(256 * 256) {
+            val f = codes[rng.nextInt(codes.size)]
+            val g = (rng.nextInt(16) shl 3) or rng.nextInt(8)
+            (60 shl 24) or (f shl 16) or (g shl 8) or rng.nextInt(256)
+        }
+        val nb = Array<IntArray?>(9) { tile() }
+        val sp = species.getValue("cepe_bordeaux")
+        val full = fr.mycoscope.map.Habitat.smoothed(nb[4]!!, nb, sp, 3)
+        for ((i, j) in listOf(0 to 0, 255 to 255, 128 to 3, 2 to 250, 77 to 140)) {
+            assertEquals("($i,$j)", fr.mycoscope.map.Habitat.smoothedAt(nb, sp, 3, i, j), full[j * 256 + i], 1e-9)
+        }
+    }
+
+    @Test
     fun tileIdsMatchPmtiles() {
         assertEquals(0L, PmTiles.tileId(0, 0, 0))
         assertEquals(4L, PmTiles.tileId(1, 1, 0))

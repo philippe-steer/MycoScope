@@ -287,7 +287,8 @@ fun MycoApp() {
                 runCatching { Model.envelope(sp, w.w, ee, dm, WeatherGrid.TODAY) }.getOrNull()
             }
         }
-        info = PointInfo(p, px, overlay.fruit?.takeIf { it.sp.id == sp.id }, forest, env)
+        val hab = withContext(Dispatchers.IO) { runCatching { overlay.habitatAt(sp, p.latitude, p.longitude) }.getOrNull() }
+        info = PointInfo(p, px, overlay.fruit?.takeIf { it.sp.id == sp.id }, forest, env, hab)
     }
 
     Scaffold(bottomBar = {
@@ -414,6 +415,8 @@ class PointInfo(
     val forest: Forests.Info? = null,
     /** (indice, bas, haut) jour par jour sur toute la série météo */
     val env: Triple<DoubleArray, DoubleArray, DoubleArray>? = null,
+    /** habitat tel que dessiné (lissé × climat) */
+    val hab: Double? = null,
 )
 
 @Composable
@@ -429,10 +432,14 @@ private fun PointCard(info: PointInfo, sp: Species, dayOffset: Int, modifier: Mo
             if (c == null || !Enc.valid(c)) {
                 Text("Pas de données d'habitat ici.", fontSize = 13.sp)
             } else {
-                val h = sp.habitatPixel(c)
+                val h = info.hab ?: sp.habitatPixel(c)
                 val elev = Enc.elev(c)
+                val clim = sp.climate(info.p.latitude, info.p.longitude, elev)
                 Spacer(Modifier.height(6.dp))
                 Text("Habitat : ${(h * 100).toInt()} %", fontWeight = FontWeight.SemiBold)
+                if (sp.envelope != null) Text("Climat local : ${when {
+                        clim > 0.85 -> "très favorable"; clim > 0.6 -> "favorable"; clim > 0.4 -> "moyen"; else -> "peu favorable" }} " +
+                    "(${(clim * 100).toInt()} %, d'après les observations)", fontSize = 13.sp)
                 Text("Peuplement : ${Enc.FOREST_LABEL[Enc.forest(c)] ?: "?"}", fontSize = 13.sp)
                 Text("Géologie : ${Enc.LITHO_LABEL[Enc.litho(c)] ?: "?"} · pH ${Enc.PH_LABEL[Enc.phc(c)]}", fontSize = 13.sp)
                 Text("Altitude ≈ ${elev.toInt()} m · exposition ${Enc.ASPECT_LABEL[Enc.aspc(c).coerceIn(0, 8)]}" +
