@@ -6,12 +6,17 @@ on:
       countries:
         description: "Pays (codes ISO séparés par des virgules)"
         default: "DK,SE,NO,FI,NL,BE,LU,DE,CH,AT,GB,IE,CZ,PL,IT,ES,PT,SI"
+      reuse_run:
+        description: "Id d'un run dont réutiliser les observations (saute GBIF)"
+        default: ""
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   list:
+    if: inputs.reuse_run == ''
     runs-on: ubuntu-24.04
     outputs:
       c: ${{ steps.c.outputs.c }}
@@ -56,6 +61,8 @@ jobs:
           pattern: occ-*
           path: ${{ runner.temp }}/occ
           merge-multiple: true
+          run-id: ${{ inputs.reuse_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Fusion
         run: |
           python - <<'PY'
