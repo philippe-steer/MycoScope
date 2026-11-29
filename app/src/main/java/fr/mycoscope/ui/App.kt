@@ -133,7 +133,8 @@ fun MycoApp() {
     val overlay = remember { MushroomOverlay(density) }
     val dot = remember { LocationDotOverlay(density) }
     val forestOverlay = remember { Forests.overlay(ctx) }
-    val locate = rememberMyLocation(mapView, dot, 13.0)
+    val locState = remember { LocState() }
+    val locate = rememberMyLocation(mapView, dot, 13.0, locState)
 
     DisposableEffect(Unit) {
         val events = MapEventsOverlay(object : MapEventsReceiver {
@@ -354,6 +355,9 @@ fun MycoApp() {
                     }
                     Legend()
                     if (status.isNotEmpty()) Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    locState.message?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.error) }
+                    locState.accuracy?.let { if (it > 50f) Text("Position à ± ${it.toInt()} m", fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     val w = wx
                     if (!habitatMode && w != null) Row(verticalAlignment = Alignment.CenterVertically) {
                         val hm = java.text.SimpleDateFormat("EEE HH:mm", FR).format(java.util.Date(w.fetchedAt))
