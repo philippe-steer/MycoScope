@@ -1,0 +1,42 @@
+name: Export données de calage
+
+# Copie les artefacts d'un calage (observations GBIF, météo SIM2) dans la release
+# « sources-calib », pour les analyses hors GitHub Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      occ_run:
+        description: "Run contenant l'artefact occurrences"
+        required: true
+      sim2_run:
+        description: "Run contenant l'artefact sim2"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: occurrences
+          run-id: ${{ inputs.occ_run }}
+          github-token: ${{ github.token }}
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: sim2
+          run-id: ${{ inputs.sim2_run }}
+          github-token: ${{ github.token }}
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          gh release view sources-calib -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create sources-calib -R "$GITHUB_REPOSITORY" --title "Données de calage" \
+              --notes "Observations GBIF et météo SAFRAN-SIM2 aux points d'observation (calage du modèle)." --prerelease
+          gh release upload sources-calib out/* -R "$GITHUB_REPOSITORY" --clobber
