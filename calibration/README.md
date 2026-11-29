@@ -93,3 +93,36 @@ Le tableau d'hôtes n'est pas recalé : les traceurs (polypores, souvent sur hê
 par essence.
 
 Scripts d'analyse : données exportées par le workflow « Export données de calage » (release sources-calib).
+
+## 2026-11-29 (soir) — observations européennes
+
+Observations GBIF de 15 pays (Danemark, Suède, Norvège, Finlande, Pays-Bas, Belgique, Luxembourg,
+Allemagne, Suisse, Autriche, Irlande, Tchéquie, Pologne, Italie, Slovénie ; Espagne, Portugal et
+Royaume-Uni interrompus par la limite de débit de GBIF) : 57 500 observations des 12 espèces
+(≤ 8 000 par espèce, réparties entre pays) et 420 000 traceurs d'effort. Météo : E-OBS v33 (0,25°),
+ETP d'Oudin recalée mois par mois sur l'ETP SAFRAN. Altitude : Copernicus DEM.
+
+Protocole : mêmes témoins que ci-dessus ; validation croisée par blocs d'années, **toujours évaluée
+sur les observations françaises** ; « FR » = recalage sur la France seule, « FR + EU » = France + Europe.
+Workflows « Données de calage Europe » et « Calage phénologique France + Europe » (module
+`calib/honest.py`).
+
+| Espèce | obs. FR / EU | VC FR | VC FR + EU | adopté |
+|---|---|---|---|---|
+| Bolet bai | 1354 / 5313 | +0.030 | +0.004 | non |
+| Cèpe de Bordeaux | 1767 / 5581 | +0.086 | +0.092 | oui (délai 15.5 j) |
+| Cèpe des pins | 160 / 2275 | +0.113 | +0.062 | non |
+| Cèpe d'été / tête de nègre | 1106 / 3840 | +0.408 | +0.412 | non |
+| Chanterelle jaunissante | 192 / 1967 | -0.321 | -0.157 | oui (délai 6.7 j) |
+| Chanterelle en tube | 1017 / 3571 | -0.088 | -0.081 | oui (délai 9.5 j) |
+| Coulemelle | 1718 / 5247 | +0.233 | +0.242 | non |
+| Girolle | 1520 / 5211 | +0.036 | +0.041 | non |
+| Lactaire délicieux / sanguin | 1122 / 4304 | -0.026 | -0.029 | non |
+| Morille | 476 / 4104 | -0.225 | -0.304 | non |
+| Pied de mouton | 1700 / 4269 | -0.013 | +0.001 | oui (délai 30.5 j) |
+| Trompette de la mort | 683 / 3671 | +0.132 | +0.119 | non |
+
+Les données européennes améliorent la prévision française pour 7 espèces sur 12 et la dégradent pour
+5 (bolet bai, cèpe des pins, lactaires, morille, trompette) : leur rythme de pousse semble différer selon
+les régions. Adopté seulement là où le gain dépasse 0,01 ou corrige un score négatif : cèpe de Bordeaux,
+chanterelles jaunissante et en tube, pied de mouton (délai long, 30 j, à vérifier sur le terrain).
