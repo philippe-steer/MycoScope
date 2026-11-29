@@ -121,7 +121,7 @@ class Cases:
         days, W, g, seg, keep = [], [], [], [], []
         for i in range(len(cell)):
             d0 = int(day[i])
-            if d0 < WIN or d0 > nd - 2 or cell[i] < 0 or not np.isfinite(src.zc[cell[i]]):
+            if d0 - 21 < WIN or d0 + 21 >= nd or cell[i] < 0 or not np.isfinite(src.zc[cell[i]]):
                 continue
             wd = d0 + WITHIN
             ad = d0 + 364 * np.array([k for k in range(-YEARS_ACROSS, YEARS_ACROSS + 1) if k])
@@ -259,9 +259,8 @@ def france_cases(sid, occ, sim: Source, pmtiles, effort_fr):
 
 def europe_cases(sid, occ, src: Source, d, effort_eu, cap=6000, seed=0):
     o = occ[(occ.species == sid) & np.isfinite(occ.elev)]
-    if len(o) > cap:   # sous-échantillon équilibré entre pays
-        o = o.groupby("country", group_keys=False).apply(
-            lambda g: g.sample(min(len(g), max(cap // occ.country.nunique(), 50)), random_state=seed))
+    if len(o) > cap:
+        o = o.sample(cap, random_state=seed)
     iy = np.floor((o.lat.to_numpy() - 25.375) / 0.25 + 0.5).astype(int)
     ix = np.floor((o.lon.to_numpy() + 40.375) / 0.25 + 0.5).astype(int)
     lut = {(a, b): k for k, (a, b) in enumerate(zip(d["iy"], d["ix"]))}
@@ -292,7 +291,13 @@ def main():
     EU = None
     if a.eobs:
         src, d = load_eobs(a.eobs)
-        eo = clean(pd.read_csv(a.eu_occ))
+        eo = pd.read_csv(a.eu_occ)
+        # fusion GBIF : groupby.apply de pandas ≥ 2.2 a perdu les colonnes de groupement
+        from .gbif import EFFORT, TAXA
+        t2s = {n: k for k, v in {**TAXA, **EFFORT}.items() for n in v}
+        eo["species"] = eo["species"].fillna(eo["taxon"].map(t2s))
+        eo["country"] = eo["country"].fillna("?")
+        eo = clean(eo)
         tre = eo[eo.species == "_effort"]
         eff_eu = Effort(tre.lat, tre.lon, [(x - src.day0).days for x in tre.date])
         EU = europe_cases(a.species, eo, src, d, eff_eu)
