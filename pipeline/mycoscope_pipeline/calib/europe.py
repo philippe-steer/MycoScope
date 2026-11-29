@@ -141,9 +141,11 @@ def dem(occ_csv: str, out_csv: str):
     import pandas as pd
     from .sample import dem_points
     occ = pd.read_csv(occ_csv)
-    occ["elev"] = dem_points(occ.lat.to_numpy(), occ.lon.to_numpy())
+    occ["elev"] = np.nan
+    m = (occ.species != "_effort").to_numpy()   # traceurs : altitude inutile
+    occ.loc[m, "elev"] = dem_points(occ.lat.to_numpy()[m], occ.lon.to_numpy()[m])
     occ.to_csv(out_csv, index=False)
-    print(f"::notice title=DEM::{np.isfinite(occ.elev).mean():.2f} des points")
+    print(f"::notice title=DEM::{np.isfinite(occ.elev[m]).mean():.2f} des observations")
 
 
 if __name__ == "__main__":

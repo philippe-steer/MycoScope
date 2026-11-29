@@ -55,7 +55,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests numpy pandas netCDF4 rasterio
+      - run: pip install requests numpy pandas netCDF4 rasterio numba
       - uses: actions/download-artifact@v4
         with:
           pattern: occ-*
@@ -69,6 +69,13 @@ jobs:
           import glob, os, pandas as pd
           t = os.environ["RUNNER_TEMP"]
           df = pd.concat([pd.read_csv(f) for f in glob.glob(f"{t}/occ/*.csv")])
+          print(f"::notice title=Europe brut::{df.species.value_counts().to_dict()}")
+          # espèces : 8000 max par espèce, équilibrées entre pays ; traceurs : tous
+          tr = df[df.species == "_effort"]
+          sp = df[df.species != "_effort"].groupby("species", group_keys=False).apply(
+              lambda g: g.groupby("country", group_keys=False).apply(
+                  lambda h: h.sample(min(len(h), max(8000 // g.country.nunique(), 200)), random_state=0)))
+          df = pd.concat([sp, tr])
           df.to_csv(f"{t}/occ_europe_raw.csv", index=False)
           print(f"::notice title=Europe::{len(df)} observations, {df.country.nunique()} pays")
           PY
