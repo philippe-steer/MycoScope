@@ -159,6 +159,8 @@ if __name__ == "__main__":
     try:
         if a.cmd == "gbif":
             gbif_country(*a.args)
+        elif a.cmd == "gbif-download":
+            gbif_download(*a.args)
         elif a.cmd == "eobs":
             eobs(a.args[0], a.args[1], a.work)
         elif a.cmd == "dem":
@@ -166,3 +168,63 @@ if __name__ == "__main__":
     except Exception as e:  # noqa: BLE001
         print(f"::error title=Europe {a.cmd}::{type(e).__name__}: " + " | ".join(traceback.format_exc().splitlines()[-6:])[:1700])
         sys.exit(1)
+
+
+# ----------------------------------------------------------------------------- API de téléchargement GBIF
+def gbif_download(countries: str, out: str):
+    """Téléchargement GBIF complet (compte requis : GBIF_USER, GBIF_PWD, GBIF_EMAIL), sans limite
+    de débit ; plafonné ensuite comme les autres pays (CAP par taxon, pays et année)."""
+    import io
+    import os
+    import time
+    import zipfile
+
+    import pandas as pd
+    user, pwd, mail = os.environ["GBIF_USER"], os.environ["GBIF_PWD"], os.environ["GBIF_EMAIL"]
+    names = {**TAXA, **EFFORT}
+    keys = {n: taxon_key(n) for v in names.values() for n in v}
+    pred = {"type": "and", "predicates": [
+        {"type": "in", "key": "COUNTRY", "values": countries.split(",")},
+        {"type": "in", "key": "TAXON_KEY", "values": [str(k) for k in keys.values()]},
+        {"type": "greaterThanOrEquals", "key": "YEAR", "value": str(min(YEARS))},
+        {"type": "equals", "key": "HAS_COORDINATE", "value": "true"},
+        {"type": "equals", "key": "HAS_GEOSPATIAL_ISSUE", "value": "false"},
+        {"type": "equals", "key": "OCCURRENCE_STATUS", "value": "PRESENT"}]}
+    r = requests.post("https://api.gbif.org/v1/occurrence/download/request", auth=(user, pwd), headers=UA,
+                      json={"creator": user, "notificationAddresses": [mail], "sendNotification": False,
+                            "format": "SIMPLE_CSV", "predicate": pred}, timeout=120)
+    r.raise_for_status()
+    key = r.text.strip()
+    print(f"::notice title=GBIF téléchargement::{key}")
+    while True:
+        s = requests.get(f"https://api.gbif.org/v1/occurrence/download/{key}", headers=UA, timeout=60).json()
+        if s["status"] in ("SUCCEEDED", "FAILED", "KILLED", "CANCELLED"):
+            break
+        time.sleep(60)
+    if s["status"] != "SUCCEEDED":
+        raise RuntimeError(f"GBIF {key} : {s['status']}")
+    print(f"::notice title=GBIF {key}::{s.get('totalRecords')} enregistrements, DOI {s.get('doi')}")
+    z = requests.get(s["downloadLink"], headers=UA, timeout=1800).content
+    by_name = {n: sid for sid, v in names.items() for n in v}
+    rows = []
+    with zipfile.ZipFile(io.BytesIO(z)) as zf:
+        with zf.open(zf.namelist()[0]) as fh:
+            for ch in pd.read_csv(fh, sep="\t", chunksize=500_000, quoting=3, low_memory=False, on_bad_lines="skip",
+                                  usecols=["gbifID", "datasetKey", "species", "genus", "countryCode",
+                                           "decimalLatitude", "decimalLongitude", "coordinateUncertaintyInMeters",
+                                           "eventDate", "basisOfRecord", "year"]):
+                sp = ch["species"].map(by_name).fillna(ch["genus"].map(by_name))
+                ch = ch.assign(sid=sp, taxon=ch["species"].where(ch["species"].isin(by_name), ch["genus"]))
+                ch = ch[ch.sid.notna() & ch.eventDate.astype(str).str.match(r"^\d{4}-\d\d-\d\d")]
+                rows.append(ch)
+    df = pd.concat(rows)
+    df = df[df.year.between(min(YEARS), max(YEARS))]
+    # même plafond que l'API de recherche : CAP par taxon, pays et année
+    df = df.sample(frac=1, random_state=0)
+    df = df[df.groupby(["taxon", "countryCode", "year"]).cumcount() < CAP]
+    out_df = pd.DataFrame({"species": df.sid, "taxon": df.taxon, "gbif_id": df.gbifID,
+                           "date": df.eventDate.astype(str).str[:10], "lat": df.decimalLatitude.round(5),
+                           "lon": df.decimalLongitude.round(5), "uncert_m": df.coordinateUncertaintyInMeters,
+                           "dataset": df.datasetKey, "basis": df.basisOfRecord, "country": df.countryCode})
+    out_df.to_csv(out, index=False)
+    print(f"::notice title=GBIF {countries}::{len(out_df)} observations ({out_df.species.value_counts().to_dict()})"[:900])

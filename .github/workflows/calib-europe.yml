@@ -6,6 +6,9 @@ on:
       countries:
         description: "Pays (codes ISO séparés par des virgules)"
         default: "DK,SE,NO,FI,NL,BE,LU,DE,CH,AT,GB,IE,CZ,PL,IT,ES,PT,SI"
+      download_countries:
+        description: "Pays par l'API de téléchargement GBIF (secrets GBIF_USER, GBIF_PWD, GBIF_EMAIL)"
+        default: ""
       reuse_run:
         description: "Id d'un run dont réutiliser les observations (saute GBIF)"
         default: ""
@@ -45,9 +48,29 @@ jobs:
           name: occ-${{ matrix.country }}
           path: ${{ runner.temp }}/occ_${{ matrix.country }}.csv
 
+  gbifdl:
+    if: inputs.download_countries != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pandas
+      - env:
+          GBIF_USER: ${{ secrets.GBIF_USER }}
+          GBIF_PWD: ${{ secrets.GBIF_PWD }}
+          GBIF_EMAIL: ${{ secrets.GBIF_EMAIL }}
+        run: cd pipeline && python -m mycoscope_pipeline.calib.europe gbif-download "${{ inputs.download_countries }}" "$RUNNER_TEMP/occ_DL.csv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: occ-DL
+          path: ${{ runner.temp }}/occ_DL.csv
+
   eobs:
-    needs: gbif
-    if: always()
+    needs: [gbif, gbifdl]
+    if: always() && needs.gbifdl.result != 'failure'
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     steps:
@@ -63,6 +86,11 @@ jobs:
           merge-multiple: true
           run-id: ${{ inputs.reuse_run || github.run_id }}
           github-token: ${{ github.token }}
+      - if: inputs.reuse_run != '' && inputs.download_countries != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: occ-DL
+          path: ${{ runner.temp }}/occ
       - name: Fusion
         run: |
           python - <<'PY'
