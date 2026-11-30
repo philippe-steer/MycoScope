@@ -159,6 +159,11 @@ def gbif_download(countries: str, out: str):
 
     import pandas as pd
     user, pwd, mail = (os.environ[k].strip() for k in ("GBIF_USER", "GBIF_PWD", "GBIF_EMAIL"))
+    login = user
+    # l'identifiant peut être l'e-mail : le créateur du téléchargement doit être le nom d'utilisateur
+    lg = requests.get("https://api.gbif.org/v1/user/login", auth=(user, pwd), headers=UA, timeout=60)
+    if lg.ok:
+        user = lg.json().get("userName", user)
     names = {**TAXA, **EFFORT}
     keys = {n: taxon_key(n) for v in names.values() for n in v}
     pred = {"type": "and", "predicates": [
@@ -168,7 +173,7 @@ def gbif_download(countries: str, out: str):
         {"type": "equals", "key": "HAS_COORDINATE", "value": "true"},
         {"type": "equals", "key": "HAS_GEOSPATIAL_ISSUE", "value": "false"},
         {"type": "equals", "key": "OCCURRENCE_STATUS", "value": "PRESENT"}]}
-    r = requests.post("https://api.gbif.org/v1/occurrence/download/request", auth=(user, pwd), headers=UA,
+    r = requests.post("https://api.gbif.org/v1/occurrence/download/request", auth=(login, pwd), headers=UA,
                       json={"creator": user, "notificationAddresses": [mail], "sendNotification": False,
                             "format": "SIMPLE_CSV", "predicate": pred}, timeout=120)
     if not r.ok:
