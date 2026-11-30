@@ -126,3 +126,31 @@ Les données européennes améliorent la prévision française pour 7 espèces s
 5 (bolet bai, cèpe des pins, lactaires, morille, trompette) : leur rythme de pousse semble différer selon
 les régions. Adopté seulement là où le gain dépasse 0,01 ou corrige un score négatif : cèpe de Bordeaux,
 chanterelles jaunissante et en tube, pied de mouton (délai long, 30 j, à vérifier sur le terrain).
+
+## 2026-11-30 — Espagne, Portugal, Royaume-Uni (téléchargement GBIF par compte)
+
+Les trois pays manquants ont été ajoutés par l'API de téléchargement GBIF (compte du projet ; le
+téléchargement et son DOI figurent dans l'espace « Downloads » du compte) : 18 pays, 60 000 observations
+des 12 espèces après plafonnement, 521 000 traceurs. Même protocole, évalué sur la France.
+
+| Espèce | obs. EU | VC FR | VC FR + EU (18 pays) |
+|---|---|---|---|
+| Bolet bai | 5366 | +0.030 | -0.005 |
+| Cèpe de Bordeaux | 5626 | +0.109 | +0.102 |
+| Cèpe des pins | 2576 | +0.113 | +0.027 |
+| Cèpe d'été / tête de nègre | 4219 | +0.408 | +0.406 |
+| Chanterelle jaunissante | 2272 | -0.121 | -0.143 |
+| Chanterelle en tube | 3630 | -0.082 | -0.072 |
+| Coulemelle | 5293 | +0.233 | +0.250 |
+| Girolle | 5460 | +0.036 | +0.041 |
+| Lactaire délicieux / sanguin | 4820 | -0.026 | -0.016 |
+| Morille | 4322 | -0.225 | -0.254 |
+| Pied de mouton | 4556 | -0.003 | +0.000 |
+| Trompette de la mort | 3940 | +0.132 | +0.140 |
+
+Les écarts entre « FR » et « FR + EU » restent de l'ordre de ±0,01, c'est-à-dire dans le bruit de la
+validation croisée, et changent de signe par rapport au calage à 15 pays pour plusieurs espèces. Les
+observations ibériques et britanniques n'apportent donc pas d'amélioration robuste : **aucun paramètre
+n'est modifié** (v0.3.1 conservée). La limite vient désormais moins du nombre d'observations que de leur
+nature (présences seules, effort d'observation imparfaitement corrigé) ; des comptages réguliers sur
+placettes (La Chanéaz) seraient l'étape suivante.
