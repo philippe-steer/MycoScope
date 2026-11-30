@@ -9,6 +9,9 @@ on:
       download_countries:
         description: "Pays par l'API de téléchargement GBIF (secrets GBIF_USER, GBIF_PWD, GBIF_EMAIL)"
         default: ""
+      dl_run:
+        description: "Id d'un run dont réutiliser le téléchargement GBIF (occ-DL)"
+        default: ""
       reuse_run:
         description: "Id d'un run dont réutiliser les observations (saute GBIF)"
         default: ""
@@ -49,7 +52,7 @@ jobs:
           path: ${{ runner.temp }}/occ_${{ matrix.country }}.csv
 
   gbifdl:
-    if: inputs.download_countries != ''
+    if: inputs.download_countries != '' && inputs.dl_run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     steps:
@@ -91,6 +94,8 @@ jobs:
         with:
           name: occ-DL
           path: ${{ runner.temp }}/occ
+          run-id: ${{ inputs.dl_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Fusion
         run: |
           python - <<'PY'
