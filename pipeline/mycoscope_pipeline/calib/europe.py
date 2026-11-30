@@ -158,7 +158,7 @@ def gbif_download(countries: str, out: str):
     import zipfile
 
     import pandas as pd
-    user, pwd, mail = os.environ["GBIF_USER"], os.environ["GBIF_PWD"], os.environ["GBIF_EMAIL"]
+    user, pwd, mail = (os.environ[k].strip() for k in ("GBIF_USER", "GBIF_PWD", "GBIF_EMAIL"))
     names = {**TAXA, **EFFORT}
     keys = {n: taxon_key(n) for v in names.values() for n in v}
     pred = {"type": "and", "predicates": [
@@ -172,7 +172,7 @@ def gbif_download(countries: str, out: str):
                       json={"creator": user, "notificationAddresses": [mail], "sendNotification": False,
                             "format": "SIMPLE_CSV", "predicate": pred}, timeout=120)
     if not r.ok:
-        raise RuntimeError(f"GBIF a refusé la demande : HTTP {r.status_code} {r.text[:300]} "
+        raise RuntimeError(f"GBIF a refusé la demande : HTTP {r.status_code} {r.text[:500]!r} "
                            f"(identifiant de {len(user)} caractères, '@' {'présent' if '@' in user else 'absent'})")
     key = r.text.strip()
     print(f"::notice title=GBIF téléchargement::{key}")
