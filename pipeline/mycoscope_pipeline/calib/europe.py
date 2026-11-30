@@ -171,7 +171,9 @@ def gbif_download(countries: str, out: str):
     r = requests.post("https://api.gbif.org/v1/occurrence/download/request", auth=(user, pwd), headers=UA,
                       json={"creator": user, "notificationAddresses": [mail], "sendNotification": False,
                             "format": "SIMPLE_CSV", "predicate": pred}, timeout=120)
-    r.raise_for_status()
+    if not r.ok:
+        raise RuntimeError(f"GBIF a refusé la demande : HTTP {r.status_code} {r.text[:300]} "
+                           f"(identifiant de {len(user)} caractères, '@' {'présent' if '@' in user else 'absent'})")
     key = r.text.strip()
     print(f"::notice title=GBIF téléchargement::{key}")
     while True:
