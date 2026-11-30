@@ -96,11 +96,11 @@ jobs:
           python - <<'PY'
           import glob, os, pandas as pd
           t = os.environ["RUNNER_TEMP"]
-          df = pd.concat([pd.read_csv(f) for f in glob.glob(f"{t}/occ/*.csv")])
+          df = pd.concat([pd.read_csv(f) for f in glob.glob(f"{t}/occ/*.csv")], ignore_index=True)
           print(f"::notice title=Europe brut::{df.species.value_counts().to_dict()}")
           # espèces : 8000 max par espèce, équilibrées entre pays ; traceurs : tous
           tr = df[df.species == "_effort"]
-          sp = df[df.species != "_effort"]
+          sp = df[df.species != "_effort"].reset_index(drop=True)
           n_c = sp.groupby("species").country.transform("nunique")
           sp = sp.assign(_r=sp.sample(frac=1, random_state=0).groupby(["species", "country"]).cumcount())
           sp = sp[sp._r < (8000 // n_c).clip(lower=200)].drop(columns="_r")
