@@ -148,28 +148,6 @@ def dem(occ_csv: str, out_csv: str):
     print(f"::notice title=DEM::{np.isfinite(occ.elev[m]).mean():.2f} des observations")
 
 
-if __name__ == "__main__":
-    import sys
-    import traceback
-    ap = argparse.ArgumentParser()
-    ap.add_argument("cmd")
-    ap.add_argument("args", nargs="*")
-    ap.add_argument("--work", type=Path, default=Path("work"))
-    a = ap.parse_args()
-    try:
-        if a.cmd == "gbif":
-            gbif_country(*a.args)
-        elif a.cmd == "gbif-download":
-            gbif_download(*a.args)
-        elif a.cmd == "eobs":
-            eobs(a.args[0], a.args[1], a.work)
-        elif a.cmd == "dem":
-            dem(*a.args)
-    except Exception as e:  # noqa: BLE001
-        print(f"::error title=Europe {a.cmd}::{type(e).__name__}: " + " | ".join(traceback.format_exc().splitlines()[-6:])[:1700])
-        sys.exit(1)
-
-
 # ----------------------------------------------------------------------------- API de téléchargement GBIF
 def gbif_download(countries: str, out: str):
     """Téléchargement GBIF complet (compte requis : GBIF_USER, GBIF_PWD, GBIF_EMAIL), sans limite
@@ -228,3 +206,25 @@ def gbif_download(countries: str, out: str):
                            "dataset": df.datasetKey, "basis": df.basisOfRecord, "country": df.countryCode})
     out_df.to_csv(out, index=False)
     print(f"::notice title=GBIF {countries}::{len(out_df)} observations ({out_df.species.value_counts().to_dict()})"[:900])
+
+
+if __name__ == "__main__":
+    import sys
+    import traceback
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd")
+    ap.add_argument("args", nargs="*")
+    ap.add_argument("--work", type=Path, default=Path("work"))
+    a = ap.parse_args()
+    try:
+        if a.cmd == "gbif":
+            gbif_country(*a.args)
+        elif a.cmd == "gbif-download":
+            gbif_download(*a.args)
+        elif a.cmd == "eobs":
+            eobs(a.args[0], a.args[1], a.work)
+        elif a.cmd == "dem":
+            dem(*a.args)
+    except Exception as e:  # noqa: BLE001
+        print(f"::error title=Europe {a.cmd}::{type(e).__name__}: " + " | ".join(traceback.format_exc().splitlines()[-6:])[:1700])
+        sys.exit(1)
